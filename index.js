@@ -1,42 +1,43 @@
-import express from "express";
+import express from 'express';
 
 const app = express();
 
-// function Check_Age(req, resp, next) {
-//     const age = Number(req.query.age);
-//     if(age >= 18){
-//          next();
-//     }else{
-//        resp.send('you must be 18 or 18+ to access this page')
-//     }
-// }
-// app.use(Check_Age);
-
-function Check_ip(req, resp, next) {
-    const ip = req.socket.remoteAddress
-    console.log(ip);
-    if(ip.includes('172.30.55.140')){
-        resp.send('you cannot access this ip')
+//middleware
+function checkroutemiddleware(req,resp,next){
+    if(!req.query.age || req.query.age<18){
+        resp.send('you are not elieable to access this site.');
     }else{
-    next();
+        next();
     }
-
-  
 }
-app.use(Check_ip);
 
-app.get("/", (req, resp) => {
-  resp.send("<h1>home page</h1>");
+function checkurlroutemiddleware(req,resp,next){
+    console.log('this url is',req.url);
+    
+        next();
+    
+}
+
+//routes
+
+app.get('/',checkurlroutemiddleware,(req,resp)=>{
+    resp.send('Home Page')
 });
 
-app.get("/login", (req, resp) => {
-  resp.send("<h1>login page</h1>");
+app.get('/login',checkurlroutemiddleware,(req,resp)=>{
+    resp.send('Login Page')
 });
 
-app.get("/admin", (req, resp) => {
-  resp.send("<h1>admin page</h1>");
+app.get('/Users',checkroutemiddleware,checkurlroutemiddleware,(req,resp)=>{
+    resp.send('Users Page')
 });
 
-app.listen(1000, (req, resp) => {
-  console.log("server is running at port(1000)");
-});
+app.get('/products',(req,resp)=>{
+    resp.send('Products Page')
+})
+
+
+
+app.listen(8000,(req,resp)=>{
+    console.log('server is running at port 1000')
+})
